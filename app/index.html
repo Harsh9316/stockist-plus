@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Stockist Plus</title>
+<meta name="claude:search" content="Working prototype of a stock, billing, dispatch and collection app for an FMCG superstockist. A person photographs a company bill or a distributor's order slip, checks what was read and saves it, then follows stock, deliveries, cash, cheque and UPI collection, cheque deposits, distributor ledgers and monthly reports. Calm white and warm grey, blue accent. A distributor ERP or DMS. All data is sample data.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="logo.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500&display=swap">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<div class="app"><aside class="side"><button class="org" data-act="biz" title="Your business"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="8" fill="#17160F"/><path d="M6 16h7v6H6zM15 16h7v6h-7z" fill="#fff"/><path d="M10.500 7.500h7v6h-7z" fill="#7F97FF"/></svg><span id="org">Shree Superstockist</span></button><button class="find" data-act="find" aria-label="Find a distributor, item or bill"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14M16.500 16.500L21 21"/></svg><span>Find anything</span></button><nav class="nav" id="nav" aria-label="Pages"></nav><p class="foot">Sample data<button data-act="reset">Reset</button></p></aside>
+<main class="sheet" id="sheet"></main></div>
+<nav class="tabs" id="tabs" aria-label="Main pages"></nav><dialog id="dlg" aria-label="Details"></dialog><div id="toast" role="status"></div>
+<script src="data.js"></script><script src="ocr.js"></script><script src="app.js"></script>
+</body></html>

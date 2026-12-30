@@ -1,0 +1,5 @@
+Files in this folder are other people's work, used unchanged under the Apache License 2.0 (see LICENSE-APACHE-2.0.txt):
+- tesseract.min.js, worker.min.js: Tesseract.js 5.1.1, https://github.com/naptha/tesseract.js
+- tesseract-core-simd-lstm.wasm.js: Tesseract.js-core, https://github.com/naptha/tesseract.js-core
+- eng.traineddata: Tesseract language data, https://github.com/tesseract-ocr
+- pdf.min.js, pdf.worker.min.js: pdf.js 3.11.174, https://github.com/mozilla/pdf.js

@@ -1,0 +1,6 @@
+node_modules/
+.DS_Store
+.env*
+old-looks/
+# real bills must never go into this public repo
+real-bills/
