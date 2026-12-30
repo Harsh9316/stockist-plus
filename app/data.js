@@ -32,6 +32,10 @@ const AREAS = [
 ]
 const ROUTES = [...new Set(AREAS.map(a => a[1]))]
 const VEHICLES = { [ROUTES[0]]: 'Tempo 1 · Mahesh', [ROUTES[1]]: 'Tempo 2 · Raju', [ROUTES[2]]: 'Tempo 3 · Imran', [ROUTES[3]]: 'Pickup 1 · Dinesh', [ROUTES[4]]: 'Pickup 2 · Kanti' }
+// the first two digits of a GST number are the state
+const STATES = { '01': 'Jammu and Kashmir', '02': 'Himachal Pradesh', '03': 'Punjab', '04': 'Chandigarh', '05': 'Uttarakhand', '06': 'Haryana', '07': 'Delhi', '08': 'Rajasthan', '09': 'Uttar Pradesh', 10: 'Bihar', 11: 'Sikkim', 12: 'Arunachal Pradesh', 13: 'Nagaland', 14: 'Manipur', 15: 'Mizoram', 16: 'Tripura', 17: 'Meghalaya', 18: 'Assam', 19: 'West Bengal', 20: 'Jharkhand', 21: 'Odisha', 22: 'Chhattisgarh', 23: 'Madhya Pradesh', 24: 'Gujarat', 26: 'Dadra and Nagar Haveli and Daman and Diu', 27: 'Maharashtra', 29: 'Karnataka', 30: 'Goa', 31: 'Lakshadweep', 32: 'Kerala', 33: 'Tamil Nadu', 34: 'Puducherry', 35: 'Andaman and Nicobar Islands', 36: 'Telangana', 37: 'Andhra Pradesh', 38: 'Ladakh' }
+// the last character of a GST number is worked out from the other fourteen
+const gstDigit = t => { const C = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ'; let n = 0; for (let i = 0; i < 14; i++) { const p = C.indexOf(t[i]) * (i % 2 + 1); n += Math.floor(p / 36) + p % 36 } return C[(36 - n % 36) % 36] }
 const COLLECTORS = ['Mahesh', 'Raju', 'Imran', 'Dinesh', 'Office counter']
 const BANKS = ['SBI', 'HDFC Bank', 'Bank of Baroda', 'ICICI Bank', 'Axis Bank']
 const AG_NAMES = ['Ambica Agency', 'Jay Traders', 'Krishna Distributors', 'Navkar Agency', 'Patidar Sales', 'Riddhi Enterprise', 'Sai Marketing', 'Umiya Trading Co', 'Balaji Agency', 'Gayatri Sales', 'Khodiyar Distributors', 'Mahavir Traders', 'New Star Agency', 'Om Enterprise', 'Parth Marketing', 'Royal Distributors', 'Shiv Shakti Agency', 'Tulsi Traders', 'Vardhman Sales', 'Welcome Agency', 'Yash Enterprise', 'Zenith Distributors']
@@ -53,7 +57,10 @@ function seedState() {
     const n = int(3, 6), shops = new Set(); while (shops.size < n) shops.add(pick(SHOP_A) + ' ' + pick(SHOP_B))
     return { id: 'A' + pad(i + 1), name, area, route, phone: '98250 555' + pad(i + 1), size: 0.4 + rnd() * 1.5, slow: rnd() < 0.3, shops: [...shops] }
   })
-  const S = { v: 1, business: 'Shree Superstockist', district: 'Surat district', seeded: today, companies: COMPANIES.map(({ id, name, short }) => ({ id, name, short })), skus, agencies, inward: [], bills: [], receipts: [], payouts: [] }
+  // Sample details. X is never used as the fourth letter of a PAN, so these GST numbers cannot belong to anyone. Two distributors are left incomplete on purpose.
+  const WHO = ['Amit', 'Jignesh', 'Bhavesh', 'Nilesh', 'Paresh', 'Rakesh', 'Sunil', 'Vipul']
+  agencies.forEach((a, i) => { Object.assign(a, { contact: WHO[i % WHO.length], state: '24', credit: [21, 30, 30, 45][i % 4], limit: Math.ceil((2 + a.size * 3)) * 1e5, opening: 0 }); if (i === 1 || i === 17) return; const g = '24' + a.name.replace(/[^A-Z]/gi, '').slice(1, 4).toUpperCase() + 'X' + a.name[0] + '00' + pad(i + 1) + 'A1Z'; a.gstin = g + gstDigit(g); a.address = `Shop ${i + 3}, Main Road, ${a.area}, Surat`; a.pin = '395000' })
+  const S = { v: 1, state: '24', business: 'Shree Superstockist', district: 'Surat district', seeded: today, companies: COMPANIES.map(({ id, name, short }) => ({ id, name, short })), skus, agencies, inward: [], bills: [], receipts: [], payouts: [] }
   let bn = 1200, rn = 800
   for (let d = start; d <= today; d = addDays(d, 1)) {
     if (day(d).getDay() === 0 && d !== today) continue
@@ -111,25 +118,25 @@ function stockRows(S, from = '0000', to = '9999') {
 // receivable: billed, less money that has actually arrived. Cheques in hand still count as receivable.
 function agencyBalances(S) {
   const m = Object.fromEntries(S.agencies.map(a => [a.id, { a, billed: 0, got: 0, inHand: 0 }]))
-  S.bills.forEach(b => m[b.ag].billed += b.total)
+  S.bills.forEach(b => m[b.ag].billed += b.total); S.agencies.forEach(a => m[a.id].billed += a.opening || 0)
   S.receipts.forEach(x => { if (settled(x)) m[x.ag].got += x.amt; else if (x.chqStatus !== 'Bounced') m[x.ag].inHand += x.amt })
   return Object.values(m).map(r => ({ ...r, due: r.billed - r.got }))
 }
 function companyBalances(S) {
   const m = Object.fromEntries(S.companies.map(c => [c.id, { c, bought: 0, paid: 0, issued: 0 }]))
-  S.inward.forEach(p => m[p.co].bought += p.total)
+  S.inward.forEach(p => m[p.co].bought += p.total); S.companies.forEach(c => m[c.id].bought += c.opening || 0)
   S.payouts.forEach(x => { if (settled(x)) m[x.co].paid += x.amt; else if (x.chqStatus !== 'Bounced') m[x.co].issued += x.amt })
   return Object.values(m).map(r => ({ ...r, due: r.bought - r.paid }))
 }
 // oldest bill first: what is still unpaid on each bill
 function billDues(S) {
-  const left = Object.fromEntries(agencyBalances(S).map(r => [r.a.id, r.got])), out = {}
+  const left = {}, out = {}; agencyBalances(S).forEach(r => { const o = r.a.opening || 0; left[r.a.id] = Math.max(0, r.got - o); out['open:' + r.a.id] = Math.max(0, o - r.got) }) // the old balance is paid off first
   ;[...S.bills].sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0).forEach(b => { const u = Math.max(0, Math.min(left[b.ag], b.total)); left[b.ag] -= u; out[b.id] = b.total - u })
   return out
 }
 // the same for company bills. A cheque already given counts as paid here, so nobody is told to pay twice.
 function companyDues(S) {
-  const left = Object.fromEntries(companyBalances(S).map(r => [r.c.id, r.paid + r.issued])), out = {}
+  const left = {}, out = {}; companyBalances(S).forEach(r => { const o = r.c.opening || 0, p = r.paid + r.issued; left[r.c.id] = Math.max(0, p - o); out['open:' + r.c.id] = Math.max(0, o - p) })
   ;[...S.inward].sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0).forEach(b => { const u = Math.max(0, Math.min(left[b.co], b.total)); left[b.co] -= u; out[b.id] = b.total - u })
   return out
 }
@@ -137,6 +144,7 @@ function ledger(S, kind, id) {
   const rows = kind === 'ag'
     ? [...S.bills.filter(b => b.ag === id).map(b => ({ id: b.id, date: b.date, what: 'Bill ' + b.no, dr: b.total, cr: 0 })), ...S.receipts.filter(x => x.ag === id && settled(x)).map(x => ({ id: x.id, date: settledOn(x), what: x.mode + (x.chq ? ' ' + x.chq + ' cleared' : x.by ? ', collected by ' + x.by : ' received'), dr: 0, cr: x.amt }))]
     : [...S.inward.filter(p => p.co === id).map(p => ({ date: p.date, what: 'Purchase ' + p.no, dr: 0, cr: p.total })), ...S.payouts.filter(x => x.co === id && settled(x)).map(x => ({ date: settledOn(x), what: x.mode + (x.chq ? ' ' + x.chq + ' cleared' : ' paid'), dr: x.amt, cr: 0 }))]
+  const x = (kind === 'ag' ? S.agencies : S.companies).find(x => x.id === id); if (x?.opening) rows.unshift({ id: 'open', date: x.openDate, what: 'Old balance brought in', dr: kind === 'ag' ? x.opening : 0, cr: kind === 'ag' ? 0 : x.opening })
   let bal = 0
   return rows.sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0).map(r => ({ ...r, bal: bal += kind === 'ag' ? r.dr - r.cr : r.cr - r.dr }))
 }

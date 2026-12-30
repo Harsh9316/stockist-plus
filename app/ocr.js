@@ -181,7 +181,7 @@ function amountInWords(text) {
 const alikeCh = s => s.toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/[OQD]/g, '0').replace(/I/g, '1').replace(/Z/g, '2').replace(/S/g, '5').replace(/B/g, '8').replace(/G/g, 'C')
 const sameGst = (a, b) => { if (!a || !b) return false; a = alikeCh(a); b = alikeCh(b); const n = Math.min(a.length, b.length); return n >= 9 && dist(a.slice(0, n), b.slice(0, n)) <= (n > 12 ? 2 : 1) }
 // the last character of a GST number is a check on the rest, so a misread one can be told apart
-const gstOk = t => { const C = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ'; if (!/^\d{2}[A-Z]{5}\d{4}[A-Z][A-Z\d]Z[A-Z\d]$/.test(t || '')) return false; let n = 0; for (let i = 0; i < 14; i++) { const p = C.indexOf(t[i]) * (i % 2 + 1); n += Math.floor(p / 36) + p % 36 } return C[(36 - n % 36) % 36] === t[14] }
+const gstOk = t => /^\d{2}[A-Z]{5}\d{4}[A-Z][A-Z\d]Z[A-Z\d]$/.test(t || '') && gstDigit(t) === t[14]
 const gstins = rows => rows.flatMap(r => (r.text.match(/\b\d{2}[A-Z0-9]{8,13}\b/g) || []).filter(t => /^\d{2}[A-Z0-9]{5}\w*$/.test(t) && /[A-Z]{3}/.test(t.slice(2, 8))))
 const FIRM = /([A-Z][A-Za-z&.']+(?:[ .]+[A-Z&][A-Za-z&.']*){0,4}?[ .]+(?:(?:PVT|PRIVATE)\.?[ .]*(?:LTD|LIMITED)|LTD|LIMITED|AGENC(?:Y|IES)|TRADING[ .]+CO(?:MPANY|\.)?|ENTERPRISES?|TRADERS|SALES|DISTRIBUTORS|MARKETING|INDUSTRIES|STORES?)\b\.?)/gi
 

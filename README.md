@@ -12,6 +12,7 @@ Everything shown is made-up sample data. What you add is saved only in your own 
 - **Make a bill** from a distributor's order slip. It asks only about unclear lines or short stock.
 - **Stock** item by item: opening, came in, went out, in stock.
 - **Deliveries** by route and by distributor, with a loading list.
+- **Distributors and companies** with GST number (checked for typing mistakes), address, old balance, credit days and credit limit. Bills show CGST and SGST, or IGST for another state.
 - **Payments** by cash (who collected it), cheque (details and reminder) and UPI, day by day.
 - **Reports** each month: purchases by company, sales by distributor and area, top and bottom, to collect and to pay.
 
