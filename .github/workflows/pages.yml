@@ -17,6 +17,8 @@ jobs:
       url: ${{ steps.out.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      # browsers keep files for ten minutes. A new address for each update means nobody sees old and new files mixed
+      - run: sed -i -E "s/(src|href)=\"([a-z]+\.(js|css))\"/\1=\"\2?v=${GITHUB_SHA::7}\"/g" app/index.html && test "$(grep -o '?v=' app/index.html | wc -l)" -eq 7
       - uses: actions/upload-pages-artifact@v3
         with:
           path: app
