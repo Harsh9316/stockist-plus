@@ -4,7 +4,7 @@ A working prototype for an FMCG superstockist: stock, bills, deliveries, payment
 
 **Live: https://harsh9316.github.io/stockist-plus/**
 
-Everything shown is made-up sample data. What you add is saved only in your own browser. There is no login or server yet.
+Everything shown is made-up sample data. What you add is saved only in your own browser. The login is only a sample: any mobile number works and the code fills in by itself. There is no server yet, so it does not protect anything.
 
 ## What it does
 
@@ -37,6 +37,9 @@ Needs Google Chrome on a Mac. It drives the real app, including real bill readin
 - `app/data.js`: sample data and all sums
 - `app/ocr.js`: bill reading
 - `app/app.js`: screens
+- `app/pages.js`: login, home, money to collect, making a bill, stock shelves, deliveries
+- `app/art.js`: the drawings and the eight changing pictures
+- `app/talk.js`: understands an order that is spoken or pasted, in English, Hindi and Gujarati
 - `app/vendor/`: Tesseract.js and pdf.js. Keep `isEvalSupported: false` until pdf.js is upgraded (CVE-2024-4367).
 
 Every change to `main` goes live by itself through `.github/workflows/pages.yml`.
